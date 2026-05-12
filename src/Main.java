@@ -1,43 +1,50 @@
 import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.Arrays;
-import java.util.Scanner;
+import java.util.List;
+import java.util.Map;
 
 public class Main{
-    public static void main(String[] args) throws IllegalAccessException {
+    public static  void main(String[] args){
+        try{
+            BankAccount account=new BankAccount(
+                    "ACC-FRIM-001","FRIMPSOFT ADMIN",
+                    new BigDecimal("2000.00"));
 
 
-       Scanner input=new Scanner(System.in);
-
-        String accountId;
-        String owner;
-        BigDecimal openingBalance;
-
-        System.out.println("Hello new Customer input your account Id : ");
-        accountId=input.nextLine();
-        System.out.println("User account is :" + accountId);
-
-        System.out.println("Hello " + accountId + " please input your account name :");
-        owner=input.nextLine();
-
-        System.out.println("Hello " + owner + " your account is opened \nOne step left.  ");
+            account.deposit(new BigDecimal("1500.00"),"Project Milestone: Payment Gateway API");
+            account.deposit(new BigDecimal("350.75"),"Stock Dividend: GSE Data Sync");
 
 
-        System.out.println("Deposit minimum amount of == GHS500 into your account ");
-        openingBalance=input.nextBigDecimal();
-//        if(openingBalance.compareTo(BigDecimal.TEN)<500){
-//            throw new IllegalArgumentException("account opening amount is less the minimum ");
-//        }
-        System.out.println(accountId + " Your account opening balance is " + openingBalance);
+            account.withdraw(new BigDecimal("120.00"),"Server Hosting - PostgreSQL/Redis");
+            account.withdraw(new BigDecimal("45.50"),"Domain Renewal");
 
-        BankAccount account =new BankAccount(accountId,owner,openingBalance);
-        System.out.println(account.getAccountOwner());
+            List<Transaction> history=account.getLedger();
+
+            System.out.println("FINANCIAL DASHBOARD");
+            System.out.printf("Owner :%s | Account: %s%n",account.getAccountOwner(),"ACC-FRIM-001" );
+            System.out.println("-----------------------------");
+
+            BigDecimal totalIn=TransactionAnalytics.totalCredits(history);
+            BigDecimal totalOut=TransactionAnalytics.totalDebits(history);
+
+            System.out.printf("Total Deposits: GHS %10.2f%n",totalIn);
+            System.out.printf("Total Expenses: GHS %10.2f%n",totalOut);
+            System.out.printf("Final Balance: GHS %10.2f%n",account.getBalance());
 
 
+            Map<TransactionType,Long> count=TransactionAnalytics.countByType(history);
+            System.out.println("\nTransaction Activity:");
+            count.forEach((type,counts)-> System.out.println(type + ": " + counts +" occurrences"));
 
-    }
+            BigDecimal alertThreshold=new BigDecimal("500.00");
+            List<Transaction> alerts=TransactionAnalytics.largeTransactions(history,alertThreshold);
 
-    public static BigDecimal addBalance(BigDecimal a,BigDecimal b){
-        return a.add(b).setScale(2, RoundingMode.HALF_EVEN);
+            System.out.println("\n---HIGH VALUE ALERTS (Sorted High to Low) ---");
+            alerts.forEach(t-> System.out.printf("ALERT: GHS %.2f - %s%n",t.amount(),t.description()));
+
+        }catch(IllegalAccessException e){
+            System.out.println("Error creating account :" + e.getMessage());
+        }catch(Exception e){
+            System.out.println("Transaction Error :" + e.getMessage());
+        }
     }
 }
