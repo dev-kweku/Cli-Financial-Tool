@@ -6,7 +6,7 @@ import java.util.stream.Collectors;
 public class TransactionAnalytics {
     public static BigDecimal totalDebits(List<Transaction> txns){
         return  txns.stream()
-                .filter(t->t.type()==TransactionType.CREDIT)
+                .filter(t->t.type()==TransactionType.DEBIT)
                 .map(Transaction::amount)
                 .reduce(BigDecimal.ZERO,BigDecimal::add);
     }
